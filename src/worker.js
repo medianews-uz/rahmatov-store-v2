@@ -1,23 +1,65 @@
 const PRODUCTS = [
   {
     id: "futbolka",
-    name: "RAHMATOV Klassik Futbolka",
+    name: {
+      uz: "RAHMATOV Klassik Futbolka",
+      ru: "RAHMATOV Классическая футболка",
+      en: "RAHMATOV Classic T-Shirt"
+    },
     price: 290000,
-    desc: "100% paxta, toza bichim va minimalist uslub.",
+    desc: {
+      uz: "100% paxta, toza bichim va minimalist uslub.",
+      ru: "100% хлопок, чистый крой и минималистичный стиль.",
+      en: "100% cotton, clean cut and minimalist silhouette."
+    },
+    colors: {
+      uz: ["Oq", "Qora", "Kulrang"],
+      ru: ["Белый", "Чёрный", "Серый"],
+      en: ["White", "Black", "Gray"]
+    },
+    sizes: ["S", "M", "L", "XL"],
     image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80"
   },
   {
     id: "xudi",
-    name: "RAHMATOV Xudi",
+    name: {
+      uz: "RAHMATOV Xudi",
+      ru: "RAHMATOV Худи",
+      en: "RAHMATOV Hoodie"
+    },
     price: 540000,
-    desc: "Zich mato, kundalik va kechki ko‘rinish uchun.",
+    desc: {
+      uz: "Zich mato, kundalik va kechki ko‘rinish uchun.",
+      ru: "Плотный футер для повседневного и вечернего образа.",
+      en: "Heavyweight fabric for everyday and evening wear."
+    },
+    colors: {
+      uz: ["Kulrang", "Qora", "Zaytun"],
+      ru: ["Серый", "Чёрный", "Оливковый"],
+      en: ["Gray", "Black", "Olive"]
+    },
+    sizes: ["S", "M", "L", "XL"],
     image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80"
   },
   {
     id: "soat",
-    name: "Minimal Soat",
+    name: {
+      uz: "Minimal Soat",
+      ru: "Минималистичные часы",
+      en: "Minimal Watch"
+    },
     price: 590000,
-    desc: "Standard | Oltin/Qora | Nafis korpus.",
+    desc: {
+      uz: "Standard | Nafis korpus va aniq mexanizm.",
+      ru: "Standard | Лаконичный корпус и точный ход.",
+      en: "Standard | Refined case and precision movement."
+    },
+    colors: {
+      uz: ["Oltin/Qora", "Kumush/Qora"],
+      ru: ["Золото/Чёрный", "Серебро/Чёрный"],
+      en: ["Gold/Black", "Silver/Black"]
+    },
+    sizes: ["Standard"],
     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
   }
 ];
@@ -34,8 +76,11 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function formatMoney(sum) {
-  return `${Number(sum || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} so‘m`;
+function formatMoney(sum, lang = "uz") {
+  const formatted = Number(sum || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  if (lang === "ru") return `${formatted} сум`;
+  if (lang === "en") return `${formatted} UZS`;
+  return `${formatted} so‘m`;
 }
 
 function escapeHtml(value = "") {
@@ -62,35 +107,145 @@ function renderStoreHtml(webappUrl) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>RAHMATOV Store</title>
+  <title>RAHMATOV</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --bg:#0b0b0d; --card:#15161a; --text:#f4f4f6; --muted:#9ea2ad; --line:#272930; --accent:#ffffff; --accent-text:#0b0b0d; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:16px 16px 96px; }
-    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
-    .brand h1 { margin:0; font-size:20px; letter-spacing:1.4px; }
-    .brand p { margin:2px 0 0; font-size:12px; color:var(--muted); }
-    .langs { display:flex; gap:6px; }
-    .langs button { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
-    .langs button.active { background:var(--accent); color:var(--accent-text); border-color:var(--accent); font-weight:600; }
-    .grid { display:grid; gap:14px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-    .card img { width:100%; height:220px; object-fit:cover; display:block; background:#1e2026; }
-    .card-body { padding:14px; }
-    .row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
-    .title { font-size:16px; font-weight:600; }
-    .price { font-size:14px; color:#d8dce6; white-space:nowrap; }
-    .desc { margin:6px 0 12px; font-size:13px; color:var(--muted); line-height:1.4; }
-    .btn { width:100%; padding:12px; border-radius:10px; border:0; font-size:14px; font-weight:600; cursor:pointer; background:var(--accent); color:var(--accent-text); }
-    .checkout { margin-top:20px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
-    .checkout h2 { margin:0 0 10px; font-size:16px; }
-    .field { margin-bottom:10px; }
-    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
-    .field input { width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line); background:#0f1014; color:var(--text); font-size:14px; }
-    .cart-item { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px solid var(--line); }
-    .total { display:flex; justify-content:space-between; font-weight:700; margin:12px 0; font-size:15px; }
-    .status { margin-top:10px; font-size:13px; color:#9be7a8; min-height:18px; }
+    :root {
+      --bg: #0b0b0d;
+      --card: #141519;
+      --text: #f5f5f7;
+      --muted: #9b9fa8;
+      --line: #262830;
+      --accent: #ffffff;
+      --accent-text: #0b0b0d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 104px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 21px; letter-spacing: 2px; font-weight: 700; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .langs { display: flex; gap: 6px; }
+    .langs button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .langs button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .grid { display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+      background: #1d1f26;
+    }
+    .card-body { padding: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .title { font-size: 16px; font-weight: 600; }
+    .price { font-size: 14px; color: #e2e5ec; white-space: nowrap; }
+    .desc { margin: 6px 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .opt-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      background: #0e0f13;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .checkout {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .checkout h2 { margin: 0 0 12px; font-size: 16px; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .cart-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .remove-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0d0e12;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .status { margin-top: 10px; font-size: 13px; line-height: 1.45; min-height: 20px; }
   </style>
 </head>
 <body>
@@ -141,19 +296,75 @@ function renderStoreHtml(webappUrl) {
     const userId = (tgUser && tgUser.id) || params.get("uid") || "";
 
     const I18N = {
-      uz: { sub: "Minimalistik do‘kon", add: "Savatga qo‘shish", cart: "Savat va buyurtma", total: "Jami", name: "Ism", phone: "Telefon", addr: "Manzil", send: "Buyurtma berish", empty: "Savat bo‘sh", sent: "Buyurtma yuborildi! Admin tasdiqlashini kuting.", err: "Xatolik yuz berdi. Qayta urinib ko‘ring." },
-      ru: { sub: "Минималистичный магазин", add: "В корзину", cart: "Корзина и заказ", total: "Итого", name: "Имя", phone: "Телефон", addr: "Адрес", send: "Оформить заказ", empty: "Корзина пуста", sent: "Заказ отправлен! Ожидайте подтверждения.", err: "Ошибка отправки. Попробуйте снова." },
-      en: { sub: "Minimalist store", add: "Add to cart", cart: "Cart & checkout", total: "Total", name: "Name", phone: "Phone", addr: "Address", send: "Place order", empty: "Cart is empty", sent: "Order sent! Wait for admin confirmation.", err: "Failed to send order. Try again." }
+      uz: {
+        sub: "Minimalistik do‘kon",
+        color: "Rang",
+        size: "Razmer",
+        add: "Savatga qo‘shish",
+        remove: "O‘chirish",
+        cart: "Savat va buyurtma",
+        total: "Jami",
+        name: "Ism",
+        phone: "Telefon",
+        addr: "Manzil",
+        send: "Buyurtma berish",
+        empty: "Savat bo‘sh.",
+        fill: "Ism, telefon va manzilni to‘ldiring.",
+        sent: (lines, total) => "Buyurtma qabul qilindi!\\n" + lines + "\\nJami: " + total,
+        err: "Xatolik yuz berdi. Qayta urinib ko‘ring."
+      },
+      ru: {
+        sub: "Минималистичный магазин",
+        color: "Цвет",
+        size: "Размер",
+        add: "В корзину",
+        remove: "Удалить",
+        cart: "Корзина и заказ",
+        total: "Итого",
+        name: "Имя",
+        phone: "Телефон",
+        addr: "Адрес",
+        send: "Оформить заказ",
+        empty: "Корзина пуста.",
+        fill: "Заполните имя, телефон и адрес.",
+        sent: (lines, total) => "Заказ принят!\\n" + lines + "\\nИтого: " + total,
+        err: "Ошибка отправки. Попробуйте снова."
+      },
+      en: {
+        sub: "Minimalist store",
+        color: "Color",
+        size: "Size",
+        add: "Add to cart",
+        remove: "Remove",
+        cart: "Cart & checkout",
+        total: "Total",
+        name: "Name",
+        phone: "Phone",
+        addr: "Address",
+        send: "Place order",
+        empty: "Cart is empty.",
+        fill: "Please fill in name, phone, and address.",
+        sent: (lines, total) => "Order received!\\n" + lines + "\\nTotal: " + total,
+        err: "Failed to send order. Try again."
+      }
     };
 
     let lang = "uz";
-    const cart = {};
+    const selection = {};
+    PRODUCTS.forEach((p, idx) => {
+      selection[p.id] = { colorIdx: 0, sizeIdx: 0 };
+    });
+    const cart = [];
+
     if (tgUser && !document.getElementById("name").value) {
       document.getElementById("name").value = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
     }
 
     function fmt(n) {
-      return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, " ") + " so‘m";
+      const s = String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, " ");
+      if (lang === "ru") return s + " сум";
+      if (lang === "en") return s + " UZS";
+      return s + " so‘m";
     }
 
     function applyLang() {
@@ -172,39 +383,96 @@ function renderStoreHtml(webappUrl) {
     function renderProducts() {
       const t = I18N[lang];
       const el = document.getElementById("products");
-      el.innerHTML = PRODUCTS.map(p => \`
-        <div class="card">
-          <img src="\${p.image}" alt="\${p.name}" />
-          <div class="card-body">
-            <div class="row"><div class="title">\${p.name}</div><div class="price">\${fmt(p.price)}</div></div>
-            <p class="desc">\${p.desc}</p>
-            <button class="btn" type="button" onclick="addToCart('\${p.id}')">\${t.add}</button>
+      el.innerHTML = PRODUCTS.map(p => {
+        const sel = selection[p.id];
+        const colors = p.colors[lang] || p.colors.uz;
+        const sizes = p.sizes;
+        const colorChips = colors.map((c, i) =>
+          \`<button type="button" class="chip \${sel.colorIdx === i ? "active" : ""}" onclick="pickOpt('\${p.id}','colorIdx',\${i})">\${c}</button>\`
+        ).join("");
+        const sizeChips = sizes.map((s, i) =>
+          \`<button type="button" class="chip \${sel.sizeIdx === i ? "active" : ""}" onclick="pickOpt('\${p.id}','sizeIdx',\${i})">\${s}</button>\`
+        ).join("");
+
+        return \`
+          <div class="card">
+            <img src="\${p.image}" alt="\${p.name[lang] || p.name.uz}" />
+            <div class="card-body">
+              <div class="row">
+                <div class="title">\${p.name[lang] || p.name.uz}</div>
+                <div class="price">\${fmt(p.price)}</div>
+              </div>
+              <p class="desc">\${p.desc[lang] || p.desc.uz}</p>
+              <div class="opts">
+                <div>
+                  <span class="opt-label">\${t.color}</span>
+                  <div class="chips">\${colorChips}</div>
+                </div>
+                <div>
+                  <span class="opt-label">\${t.size}</span>
+                  <div class="chips">\${sizeChips}</div>
+                </div>
+              </div>
+              <button class="btn" type="button" onclick="addToCart('\${p.id}')">\${t.add}</button>
+            </div>
           </div>
-        </div>
-      \`).join("");
+        \`;
+      }).join("");
     }
 
+    window.pickOpt = function(id, key, idx) {
+      selection[id][key] = idx;
+      renderProducts();
+    };
+
     window.addToCart = function(id) {
-      cart[id] = (cart[id] || 0) + 1;
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const sel = selection[id];
+      const existing = cart.find(x => x.id === id && x.colorIdx === sel.colorIdx && x.sizeIdx === sel.sizeIdx);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: p.id, colorIdx: sel.colorIdx, sizeIdx: sel.sizeIdx, qty: 1 });
+      }
+      renderCart();
+    };
+
+    window.removeItem = function(idx) {
+      cart.splice(idx, 1);
       renderCart();
     };
 
     function renderCart() {
       const t = I18N[lang];
-      const items = Object.entries(cart).map(([id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === id);
-        return p ? { ...p, qty, sum: p.price * qty } : null;
-      }).filter(Boolean);
-
       const box = document.getElementById("cartItems");
-      if (!items.length) {
+      if (!cart.length) {
         box.innerHTML = \`<div class="desc">\${t.empty}</div>\`;
         document.getElementById("totalValue").textContent = fmt(0);
         return;
       }
 
-      box.innerHTML = items.map(i => \`<div class="cart-item"><span>\${i.name} × \${i.qty}</span><span>\${fmt(i.sum)}</span></div>\`).join("");
-      const total = items.reduce((s, i) => s + i.sum, 0);
+      let total = 0;
+      box.innerHTML = cart.map((item, idx) => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        const color = (p.colors[lang] || p.colors.uz)[item.colorIdx] || "";
+        const size = p.sizes[item.sizeIdx] || "";
+        const sum = p.price * item.qty;
+        total += sum;
+        return \`
+          <div class="cart-item">
+            <div>
+              <div>\${p.name[lang] || p.name.uz} × \${item.qty}</div>
+              <div class="cart-meta">\${t.color}: \${color} · \${t.size}: \${size}</div>
+            </div>
+            <div style="text-align:right">
+              <div>\${fmt(sum)}</div>
+              <button type="button" class="remove-btn" onclick="removeItem(\${idx})">\${t.remove}</button>
+            </div>
+          </div>
+        \`;
+      }).join("");
+
       document.getElementById("totalValue").textContent = fmt(total);
     }
 
@@ -220,37 +488,59 @@ function renderStoreHtml(webappUrl) {
     document.getElementById("submitOrder").addEventListener("click", async () => {
       const t = I18N[lang];
       const statusEl = document.getElementById("status");
-      const items = Object.entries(cart).map(([id, qty]) => {
-        const p = PRODUCTS.find(x => x.id === id);
-        return p ? { id: p.id, name: p.name, price: p.price, qty } : null;
-      }).filter(Boolean);
-
-      if (!items.length) {
+      if (!cart.length) {
         statusEl.style.color = "#ff9b9b";
         statusEl.textContent = t.empty;
         return;
       }
 
-      const payload = {
-        user_id: userId,
-        name: document.getElementById("name").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        address: document.getElementById("address").value.trim(),
-        items,
-        total: items.reduce((s, i) => s + i.price * i.qty, 0),
-        initData: tg ? tg.initData : ""
-      };
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      if (!name || !phone || !address) {
+        statusEl.style.color = "#ff9b9b";
+        statusEl.textContent = t.fill;
+        return;
+      }
+
+      const items = cart.map(item => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        return {
+          id: p.id,
+          name: p.name.uz,
+          name_i18n: p.name,
+          price: p.price,
+          qty: item.qty,
+          color: (p.colors.uz)[item.colorIdx] || "",
+          color_i18n: {
+            uz: p.colors.uz[item.colorIdx] || "",
+            ru: p.colors.ru[item.colorIdx] || "",
+            en: p.colors.en[item.colorIdx] || ""
+          },
+          size: p.sizes[item.sizeIdx] || ""
+        };
+      });
+
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
 
       try {
         const res = await fetch("${webappUrl}/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ user_id: userId, lang, name, phone, address, items, total })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || "order_failed");
+
+        const lines = items.map((i, n) => {
+          const nm = (i.name_i18n && i.name_i18n[lang]) || i.name;
+          const cl = (i.color_i18n && i.color_i18n[lang]) || i.color;
+          return \`\${n + 1}. \${nm} — \${fmt(i.price * i.qty)} (\${t.color}: \${cl}, \${t.size}: \${i.size}, ×\${i.qty})\`;
+        }).join("\\n");
+
         statusEl.style.color = "#9be7a8";
-        statusEl.textContent = t.sent;
+        statusEl.style.whiteSpace = "pre-line";
+        statusEl.textContent = t.sent(lines, fmt(total));
       } catch (e) {
         statusEl.style.color = "#ff9b9b";
         statusEl.textContent = t.err;
@@ -262,6 +552,66 @@ function renderStoreHtml(webappUrl) {
 </body>
 </html>`;
 }
+
+const BOT_TEXT = {
+  uz: {
+    welcome: "Assalomu alaykum! <b>RAHMATOV</b> do‘koniga xush kelibsiz. Tilni tanlang:",
+    openShop: "🛍 Do‘konni oçiş",
+    langSet: "Til tanlandi: O‘zbekcha (Öz).",
+    orderReceipt: (items, total, name, phone, address) => [
+      "✅ <b>Buyurtmangiz qabul qilindi!</b>",
+      "",
+      ...items.map((i, idx) =>
+        `${idx + 1}. <b>${escapeHtml(i.name_i18n?.uz || i.name)}</b>\n   Narxi: ${formatMoney(i.price, "uz")} × ${i.qty} = ${formatMoney(i.price * i.qty)}\n   Rangi: ${escapeHtml(i.color_i18n?.uz || i.color || "-")} | Razmeri: ${escapeHtml(i.size || "-")}`
+      ),
+      "",
+      `💰 Jami: <b>${formatMoney(total, "uz")}</b>`,
+      `👤 Mijoz: ${escapeHtml(name)}`,
+      `📞 Telefon: ${escapeHtml(phone)}`,
+      `📍 Manzil: ${escapeHtml(address)}`
+    ].join("\n"),
+    accepted: "✅ Buyurtmangiz tasdiqlandi! Tez orada siz bilan bog‘lanamiz.",
+    rejected: "❌ Uzr, buyurtmangiz bekor qilindi."
+  },
+  ru: {
+    welcome: "Здравствуйте! Добро пожаловать в магазин <b>RAHMATOV</b>. Выберите язык:",
+    openShop: "🛍 Открыть магазин",
+    langSet: "Язык выбран: Русский (Py).",
+    orderReceipt: (items, total, name, phone, address) => [
+      "✅ <b>Ваш заказ принят!</b>",
+      "",
+      ...items.map((i, idx) =>
+        `${idx + 1}. <b>${escapeHtml(i.name_i18n?.ru || i.name)}</b>\n   Цена: ${formatMoney(i.price, "ru")} × ${i.qty} = ${formatMoney(i.price * i.qty)}\n   Цвет: ${escapeHtml(i.color_i18n?.ru || i.color || "-")} | Размер: ${escapeHtml(i.size || "-")}`
+      ),
+      "",
+      `💰 Итого: <b>${formatMoney(total, "ru")}</b>`,
+      `👤 Клиент: ${escapeHtml(name)}`,
+      `📞 Телефон: ${escapeHtml(phone)}`,
+      `📍 Адрес: ${escapeHtml(address)}`
+    ].join("\n"),
+    accepted: "✅ Ваш заказ подтверждён! Мы скоро свяжемся с вами.",
+    rejected: "❌ К сожалению, ваш заказ отменён."
+  },
+  en: {
+    welcome: "Welcome to <b>RAHMATOV</b> store! Choose your language:",
+    openShop: "🛍 Open Store",
+    langSet: "Language set: English (En).",
+    orderReceipt: (items, total, name, phone, address) => [
+      "✅ <b>Your order has been received!</b>",
+      "",
+      ...items.map((i, idx) =>
+        `${idx + 1}. <b>${escapeHtml(i.name_i18n?.en || i.name)}</b>\n   Price: ${formatMoney(i.price, "en")} × ${i.qty} = ${formatMoney(i.price * i.qty)}\n   Color: ${escapeHtml(i.color_i18n?.en || i.color || "-")} | Size: ${escapeHtml(i.size || "-")}`
+      ),
+      "",
+      `💰 Total: <b>${formatMoney(total, "en")}</b>`,
+      `👤 Customer: ${escapeHtml(name)}`,
+      `📞 Phone: ${escapeHtml(phone)}`,
+      `📍 Address: ${escapeHtml(address)}`
+    ].join("\n"),
+    accepted: "✅ Your order is confirmed! We will contact you shortly.",
+    rejected: "❌ Sorry, your order has been canceled."
+  }
+};
 
 export default {
   async fetch(request, env) {
@@ -290,54 +640,56 @@ export default {
         const body = await request.json();
         const token = env.BOT_TOKEN;
         const adminChatId = env.ADMIN_CHAT_ID;
-        if (!token || !adminChatId) {
-          return jsonResponse({ ok: false, error: "missing_env" }, 500);
-        }
+        if (!token || !adminChatId) return jsonResponse({ ok: false, error: "missing_env" }, 500);
 
         const items = Array.isArray(body.items) ? body.items : [];
-        if (!items.length) {
-          return jsonResponse({ ok: false, error: "empty_items" }, 400);
-        }
+        if (!items.length) return jsonResponse({ ok: false, error: "empty_items" }, 400);
 
+        const lang = ["uz", "ru", "en"].includes(body.lang) ? body.lang : "uz";
         const total = items.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
         const customerId = String(body.user_id || "").trim();
-        const itemsText = items
-          .map((i, idx) => `${idx + 1}. ${escapeHtml(i.name)} × ${Number(i.qty || 1)} = ${formatMoney(Number(i.price || 0) * Number(i.qty || 1))}`)
-          .join("\n");
 
-        const text = [
+        const itemsText = items.map((i, idx) => {
+          const qty = Number(i.qty || 1);
+          const price = Number(i.price || 0);
+          return `${idx + 1}. <b>${escapeHtml(i.name)}</b> × ${qty} = ${formatMoney(price * qty, "uz")}\n   Rang: ${escapeHtml(i.color || "-")} | Razmer: ${escapeHtml(i.size || "-")}`;
+        }).join("\n");
+
+        const adminText = [
           "🛍 <b>YANGI BUYURTMA — RAHMATOV</b>",
           "",
-          `👤 Mijoz: ${escapeHtml(body.name || "Ko‘rsatilmagan")}`,
-          `📞 Telefon: ${escapeHtml(body.phone || "Ko‘rsatilmagan")}`,
-          `📍 Manzil: ${escapeHtml(body.address || "Ko‘rsatilmagan")}`,
+          `👤 Mijoz: ${escapeHtml(body.name || "-")}`,
+          `📞 Telefon: ${escapeHtml(body.phone || "-")}`,
+          `📍 Manzil: ${escapeHtml(body.address || "-")}`,
           `🆔 User ID: <code>${escapeHtml(customerId || "yo‘q")}</code>`,
           "",
           "📦 Mahsulotlar:",
           itemsText,
           "",
-          `💰 Jami: <b>${formatMoney(total)}</b>`,
+          `💰 Jami: <b>${formatMoney(total, "uz")}</b>`,
           "Holat: ⏳ KUTILMOQDA"
         ].join("\n");
 
-        const replyMarkup = customerId
-          ? {
-              inline_keyboard: [[
-                { text: "✅ Qabul qiliş", callback_data: `accept:${customerId}` },
-                { text: "❌ Bekor qiliş", callback_data: `reject:${customerId}` }
-              ]]
-            }
-          : undefined;
-
         const tgRes = await tgApi(token, "sendMessage", {
           chat_id: adminChatId,
-          text,
+          text: adminText,
           parse_mode: "HTML",
-          reply_markup: replyMarkup
+          reply_markup: customerId ? {
+            inline_keyboard: [[
+              { text: "✅ Qabul qiliş", callback_data: `accept:${customerId}:${lang}` },
+              { text: "❌ Bekor qiliş", callback_data: `reject:${customerId}:${lang}` }
+            ]]
+          } : undefined
         });
 
-        if (!tgRes.ok) {
-          return jsonResponse({ ok: false, error: "telegram_send_failed", detail: tgRes }, 502);
+        if (!tgRes.ok) return jsonResponse({ ok: false, error: "telegram_send_failed", detail: tgRes }, 502);
+
+        if (customerId) {
+          await tgApi(token, "sendMessage", {
+            chat_id: customerId,
+            text: BOT_TEXT[lang].orderReceipt(items, total, body.name || "-", body.phone || "-", body.address || "-"),
+            parse_mode: "HTML"
+          });
         }
 
         return jsonResponse({ ok: true });
@@ -355,17 +707,21 @@ export default {
         if (update.message && update.message.text) {
           const chatId = update.message.chat.id;
           const text = update.message.text.trim();
-
           if (text === "/start" || text.startsWith("/start ")) {
             const shopUrl = `${baseUrl}/?uid=${encodeURIComponent(String(chatId))}`;
             await tgApi(token, "sendMessage", {
               chat_id: chatId,
-              text: "Assalomu alaykum! <b>RAHMATOV</b> do‘koniga xush kelibsiz.",
+              text: BOT_TEXT.uz.welcome,
               parse_mode: "HTML",
               reply_markup: {
-                inline_keyboard: [[
-                  { text: "🛍 Do‘konni oçiş", web_app: { url: shopUrl } }
-                ]]
+                inline_keyboard: [
+                  [
+                    { text: "Öz", callback_data: "lang:uz" },
+                    { text: "Py", callback_data: "lang:ru" },
+                    { text: "En", callback_data: "lang:en" }
+                  ],
+                  [{ text: BOT_TEXT.uz.openShop, web_app: { url: shopUrl } }]
+                ]
               }
             });
           }
@@ -374,36 +730,44 @@ export default {
         if (update.callback_query) {
           const cq = update.callback_query;
           const data = String(cq.data || "");
-          const [action, customerId] = data.split(":");
+
+          if (data.startsWith("lang:")) {
+            const lang = ["uz", "ru", "en"].includes(data.split(":")[1]) ? data.split(":")[1] : "uz";
+            const chatId = cq.message?.chat?.id;
+            const shopUrl = `${baseUrl}/?uid=${encodeURIComponent(String(chatId || ""))}`;
+            await tgApi(token, "answerCallbackQuery", { callback_query_id: cq.id, text: BOT_TEXT[lang].langSet });
+            if (chatId) {
+              await tgApi(token, "sendMessage", {
+                chat_id: chatId,
+                text: BOT_TEXT[lang].langSet,
+                reply_markup: { inline_keyboard: [[{ text: BOT_TEXT[lang].openShop, web_app: { url: shopUrl } }]] }
+              });
+            }
+            return jsonResponse({ ok: true });
+          }
+
+          const [action, customerId, langRaw] = data.split(":");
+          const lang = ["uz", "ru", "en"].includes(langRaw) ? langRaw : "uz";
 
           if ((action === "accept" || action === "reject") && customerId) {
             const isAccept = action === "accept";
-            const customerMsg = isAccept
-              ? "✅ Buyurtmangiz qabul qilindi! Tez orada siz bilan bog‘lanamiz."
-              : "❌ Uzr, buyurtmangiz bekor qilindi.";
-
-            const notifyRes = await tgApi(token, "sendMessage", {
+            await tgApi(token, "answerCallbackQuery", { callback_query_id: cq.id, text: "OK" });
+            await tgApi(token, "sendMessage", {
               chat_id: customerId,
-              text: customerMsg
+              text: isAccept ? BOT_TEXT[lang].accepted : BOT_TEXT[lang].rejected
             });
-
             if (cq.message) {
               const oldText = cq.message.text || "";
+              const statusLine = `Holat: ${isAccept ? "✅ QABUL QILINDI" : "❌ BEKOR QILINDI"}`;
               const updatedText = oldText.includes("Holat:")
-                ? oldText.replace(/Holat:.*$/m, `Holat: ${isAccept ? "✅ QABUL QILINDI" : "❌ BEKOR QILINDI"}`)
-                : `${oldText}\n\nHolat: ${isAccept ? "✅ QABUL QILINDI" : "❌ BEKOR QILINDI"}`;
-
+                ? oldText.replace(/Holat:.*$/m, statusLine)
+                : `${oldText}\n\n${statusLine}`;
               await tgApi(token, "editMessageText", {
                 chat_id: cq.message.chat.id,
                 message_id: cq.message.message_id,
                 text: updatedText
               });
             }
-
-            await tgApi(token, "answerCallbackQuery", {
-              callback_query_id: cq.id,
-              text: notifyRes.ok ? "Mijozga xabar yuborildi" : "Mijozga yuborib bo‘lmadi"
-            });
           }
         }
 
